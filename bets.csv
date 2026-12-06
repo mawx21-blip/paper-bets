@@ -1,0 +1,8 @@
+bet_id,date,sport,game,bet_type,selection,line,odds_american,units,my_prob,market_novig_prob,edge,line_source,closing_line,closing_odds,clv,result,profit_units
+2026-12-06-nfl-401873106-spread,2026-12-06,nfl,Carolina Panthers @ Minnesota Vikings,spread,Carolina Panthers,6.5,-105,0.75,0.5222,0.4892,0.033,web line (ESPN/DraftKings),,,,,
+2026-12-06-nba-401937097-total,2026-12-06,nba,Milwaukee Bucks @ Utah Jazz,total,Under,231.5,-110,0.75,0.5295,0.5,0.0295,web line (ESPN/DraftKings),,,,,
+2026-12-06-nba-401937098-moneyline,2026-12-06,nba,Orlando Magic @ Cleveland Cavaliers,moneyline,Cleveland Cavaliers,,-109,1.25,0.5515,0.5,0.0515,web line (ESPN/DraftKings),,,,,
+2026-12-06-nba-401937100-spread,2026-12-06,nba,LA Clippers @ Minnesota Timberwolves,spread,Minnesota Timberwolves,-7.5,-106,1.5,0.5477,0.4903,0.0574,web line (ESPN/DraftKings),,,,,
+2026-12-06-nba-401937101-spread,2026-12-06,nba,Los Angeles Lakers @ Oklahoma City Thunder,spread,Los Angeles Lakers,1.5,-108,0.75,0.5293,0.4957,0.0336,web line (ESPN/DraftKings),,,,,
+2026-12-06-nba-401937102-spread,2026-12-06,nba,Sacramento Kings @ Denver Nuggets,spread,Sacramento Kings,14.5,-113,0.75,0.5372,0.5065,0.0307,web line (ESPN/DraftKings),,,,,
+2026-12-06-cbb-401909791-spread,2026-12-06,cbb,Kansas Jayhawks @ Missouri Tigers,spread,Kansas Jayhawks,-5.5,-109,0.75,0.5319,0.4978,0.0341,web line (ESPN/DraftKings),,,,,

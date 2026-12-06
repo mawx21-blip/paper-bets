@@ -1,0 +1,7 @@
+{
+  "start": 100,
+  "current": 100,
+  "unit": "units",
+  "updated": "2026-12-06",
+  "note": "PAPER bankroll only. current = start + sum(profit_units) in bets.csv."
+}
