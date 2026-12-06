@@ -5,7 +5,10 @@ from edges import american_to_dec
 
 BET_COLS = "bet_id,date,sport,game,bet_type,selection,line,odds_american,units,my_prob,market_novig_prob,edge,line_source,closing_line,closing_odds,clv,result,profit_units".split(",")
 GAME_COLS = "date,sport,game_id,away,home,start_time_ct,spread_home,total,ml_home,ml_away,line_source,model_spread_home,model_total,model_home_prob,bet_taken,final_away,final_home".split(",")
-PATHS = {"bets": (os.path.join(BASE, "bets.csv"), BET_COLS, "bet_id"), "games": (os.path.join(BASE, "games.csv"), GAME_COLS, "game_id")}
+# Opener strategy (snapshot.py): same columns plus when the line was first seen, when the bet was logged, and the weights used.
+EARLY_COLS = BET_COLS[:12] + ["ev"] + BET_COLS[12:16] + ["clv_points"] + BET_COLS[16:] + ["line_first_seen_ct", "logged_ct", "hours_to_start", "weight_m", "weight_t"]
+PATHS = {"bets": (os.path.join(BASE, "bets.csv"), BET_COLS, "bet_id"), "games": (os.path.join(BASE, "games.csv"), GAME_COLS, "game_id"),
+         "early": (os.path.join(BASE, "bets_early.csv"), EARLY_COLS, "bet_id")}
 
 def read(name):
     path, cols, key = PATHS[name]
