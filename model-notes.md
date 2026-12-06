@@ -92,8 +92,23 @@ Caveats: (1) We don't know what time each opener was posted, or what limits it h
 
 Next: capture our own lines at known times (as soon as they post, and at the morning run) and log CLV live. Build a bet-the-open variant whose blend weight per sport comes from the walk-forward movement coefficient, with CBB totals switched off.
 
+## Opener strategy, live paper log (Dec 6, 2026)
+
+New: `snapshot.py` (hourly line capture and opener bets), `bets_early.csv`, `data/lines/`, `data/early_weights.json`, `GROK.md`. The v2 morning run (`daily.py`, `bets.csv`) is unchanged and keeps running beside it.
+
+**Rule.** While a game's DraftKings line is still at its opening number, blend the model in by a per-sport weight equal to the walk-forward movement coefficient (lag 7), used only when it is at least 3 standard errors above zero, capped at 0.8. Bet at +2% EV or better at the posted odds, one bet per game. Reasoning: if the close is the efficient number, the best guess at it from the open is `open + c × (model − open)`, where c is how far lines have historically moved toward the model.
+
+**First weights** (`data/early_weights.json`, full season, lag 7): NFL spreads/moneylines 0.567; NBA 0.174; CFB 0.172 and totals 0.251; CBB 0.102. Totals are off in NFL (0.16 ± 0.12), NBA (0.16 ± 0.06, just under the gate) and CBB (0.035 ± 0.016).
+
+**Walk-forward backtest of this exact rule** (weights estimated only from earlier weeks; output in `data/opener_strategy_v1.txt`): 48 bets, +4.9% on units, average +2.1 points of closing-line value on the 30 spread/total bets, 63% of them beat the close, moneyline no-vig CLV +5.6 points. NFL carries it (23 bets, +2.6 pts, 78% beat the close). CBB places no bets: at a 0.10 weight the expected move rarely covers the vig before the gap guard stops it. EV-bar sensitivity, same rule: 0% bar 113 bets / +1.1 pts; 1% bar 72 bets / +1.8 pts; 2% bar 48 bets / +2.1 pts. Kept 2%: more CLV per bet, consistent with v2.
+
+**Caveats.** Small sample (48 bets). The historical open is DraftKings' first number, which may have had low limits and may have been posted before some of the games the model saw (the lag-7 model and weights are the guard against that). The live log is the real test: it records the exact time we saw each line and the price we logged. Judge it on average CLV in `bets_early.csv`, not wins.
+
+**First live run** (Dec 6, 4:42 PM CT): 30 lines captured as baseline (opening times unknown for games already lined), one opener bet logged (Grizzlies moneyline +234 vs Spurs, 1.5u, EV +5.7%, 52 hours before tip).
+
 ## Change log
 - Dec 6, 2026: v1 created.
 - Dec 6, 2026: v2. EV bar (+2%), market-anchored prices, daily.py no-spread fix, walk-forward lambda and sigma in the backtest, checks.py, sigma.json from all games. Backtest −10.6% on 556 bets (`data/backtest_v2.txt`). Evidence and reasons above.
 - Dec 6, 2026: added `fetch_opening.py` and `linemove.py` (research only, no change to the betting rules). Opening lines come from ESPN's core odds feed (`open` vs `current` per side), checked by hand on Chargers @ Buccaneers: Bucs opened +1.5, closed −6; total 46.5 → 41.5. Next test: whether (model − open) predicts (close − open).
 - Dec 6, 2026: opening-line study (see section above). `fetch_opening.py` parses item-level totals; `linemove.py` adds `--lag` and a result-vs-gap regression. Data in `data/*_opening.json`, output in `data/linemove_v1.txt`.
+- Dec 6, 2026: opener strategy and hourly snapshots (`snapshot.py`, `bets_early.csv`, `data/early_weights.json`, `GROK.md`); `settle.py` grades both logs and adds `clv_points` for the opener log; shared run lock in `common.py`; `edges.evaluate` takes a separate totals weight (`w_t`). Evidence in the section above.

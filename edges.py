@@ -46,8 +46,9 @@ def _cand(bt, sel, line, odds, other_odds, my, pp):
     ev = pw * (american_to_dec(odds) - 1) - pl
     return dict(bet_type=bt, selection=sel, line=line, odds=odds, my_prob=my, novig=nv, edge=my - nv, ev=ev)
 
-def evaluate(model_m, model_t, w, sig_m, sig_t, mk, home, away, sig_ml=None):
+def evaluate(model_m, model_t, w, sig_m, sig_t, mk, home, away, sig_ml=None, w_t=None):
     """model_m / model_t: the RAW model margin (home minus away) and total. w: weight on the model (0 = market only).
+    w_t: separate weight for totals (defaults to w). The opener strategy uses a different weight per market.
     mk: dict(spread_home, spread_home_odds, spread_away_odds, total, over_odds, under_odds, ml_home, ml_away).
 
     Anchoring: my probability = market no-vig probability + (curve prob at the blended number - curve prob at the market number).
@@ -73,7 +74,7 @@ def evaluate(model_m, model_t, w, sig_m, sig_t, mk, home, away, sig_ml=None):
                 out.append(_cand("spread", away, -sh, mk["spread_away_odds"], mk["spread_home_odds"], na + _nopush(pw, pp) - _nopush(pw0, pp0), pp))
     if model_t is not None and tt is not None and abs(model_t - tt) <= GAP_FRAC * sig_t \
             and mk.get("over_odds") is not None and mk.get("under_odds") is not None:
-        pt = tt + w * (model_t - tt)
+        pt = tt + (w if w_t is None else w_t) * (model_t - tt)
         no, nu = devig(mk["over_odds"], mk["under_odds"])
         pw, pp = cover_probs(pt, -tt, sig_t); pw0, pp0 = cover_probs(tt, -tt, sig_t)
         out.append(_cand("total", "Over", tt, mk["over_odds"], mk["under_odds"], no + _nopush(pw, pp) - _nopush(pw0, pp0), pp))

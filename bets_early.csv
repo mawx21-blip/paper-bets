@@ -1,0 +1,2 @@
+bet_id,date,sport,game,bet_type,selection,line,odds_american,units,my_prob,market_novig_prob,edge,ev,line_source,closing_line,closing_odds,clv,clv_points,result,profit_units,line_first_seen_ct,logged_ct,hours_to_start,weight_m,weight_t
+2026-12-08-nba-401937080-moneyline,2026-12-08,nba,San Antonio Spurs @ Memphis Grizzlies,moneyline,Memphis Grizzlies,,234,1.5,0.3165,0.2876,0.0289,0.057,web line (ESPN/DraftKings) at opener,,,,,,,2026-12-06 16:42,2026-12-06 16:42,51.8,0.174,0.0

@@ -82,12 +82,20 @@ python3 fetch_odds.py nfl nba cfb cbb
 
 One request per sport (`regions=us`, moneylines, spreads, totals, American odds). The free tier is about 500 requests a month, so this is a game-day call. Remaining-request headers go to `odds-api-usage.log`. If `ODDS_API_KEY` is unset, the script skips the call and the morning run keeps using the ESPN/DraftKings web line. The key is a price reference. No bet is sent.
 
+**All day: line snapshots and opener bets.** `python3 snapshot.py` (hourly; Grok Bot runs it, see `GROK.md`)
+
+1. Refreshes ESPN games out to 9 days (football) or 3 days (basketball).
+2. Appends each new or changed DraftKings line to `data/lines/<sport>.csv` and records when each game's line was first seen (`data/lines/state.json`). `python3 snapshot.py --report` summarises when lines open.
+3. Opener strategy: while a game's line is still at DraftKings' opening number, prices it with the per-sport weights in `data/early_weights.json` and logs a paper bet to `bets_early.csv` at +2% EV or better. One bet per game, price locked.
+
+`--json` prints one machine-readable summary (new openings, early bets) for a bot. `--no-bets` captures lines only.
+
 **Next morning — grade.** `python3 settle.py` (or `python3 settle.py YYYY-MM-DD` to summarise a specific Central date; the default is yesterday).
 
 1. Refreshes scores and fills `final_away` / `final_home` on completed games.
-2. Grades each still-open bet `W`, `L`, or `P` and writes `profit_units` at the American odds that were logged.
+2. Grades each still-open bet in `bets.csv` and `bets_early.csv` `W`, `L`, or `P` and writes `profit_units` at the American odds that were logged.
 3. Pulls the ESPN/DraftKings **closing** line (`fetch_closing.py`) and stores `closing_line`, `closing_odds`, and **CLV**.
-4. Rewrites `bankroll.json`: `current = 100 + sum of profit_units` on graded bets.
+4. Rewrites `bankroll.json`: `current = 100 + sum of profit_units` on graded bets in `bets.csv`, `early_current` the same for `bets_early.csv`.
 5. Prints that day's record and the running record.
 
 **CLV** (closing line value), from `settle.py`:
@@ -166,6 +174,13 @@ Scripts expect this flat layout. `common.py` sets `BASE` to its own directory an
 | `blendcheck.py` | Does the model add anything once the closing line is known? |
 | `fetch_opening.py` | ESPN core odds feed (DraftKings `open` and latest price per side) for completed games → `data/<sport>_opening.json`. Research only. Needs `sports.core.api.espn.com` reachable. |
 | `linemove.py` | Research: does the line move toward the model after it opens? Walk-forward regression of (close − open) on (model − open), open/close/model accuracy, and the v2 rules priced at the open with closing-line value. |
+| `snapshot.py` | Hourly line capture (`data/lines/`), first-seen times, opener paper bets (`bets_early.csv`), `--json` summary, `--report` on when lines open. |
+| `GROK.md` | Runbook for the scheduled runs (Grok Bot): commands, times, what to keep, what to report. |
+| `bets_early.csv` | Opener-strategy paper bets. Same columns as `bets.csv` plus `ev`, `clv_points`, `line_first_seen_ct`, `logged_ct`, `hours_to_start`, `weight_m`, `weight_t`. Price locked once logged. |
+| `data/lines/<sport>.csv` | Every new or changed line seen by `snapshot.py`, with ESPN's opening spread and total for reference. Append-only. |
+| `data/lines/state.json` | Per game: when its line was first seen, first and latest price, number of changes, and whether it was already up on the first run (baseline). |
+| `data/early_weights.json` | Opener blend weights per sport (`m` spreads/moneylines, `t` totals) from `linemove.py --write-weights`. 0 = market off. |
+| `data/opener_strategy_v1.txt` | `linemove.py` output (lag 7) behind the first weights, Dec 6, 2026. |
 | `checks.py` | Sanity checks: at zero model weight the market cannot disagree with itself (synthetic cases plus a market-only backtest). Run before trusting any change. |
 | `logs.py` | CSV read, write, upsert, and grading math. |
 | `model-notes.md` | Why the model is built this way, the known gaps, and the change log. |
@@ -234,7 +249,7 @@ Empty cells mean "not known yet." `logs.py` is the writer for `bets.csv` and `ga
 
 **`friend-picks.csv`** (not used by the model): `date`, `sport`, `game`, `pick`, `odds`, `units`, `result`, `profit_units`.
 
-**`bankroll.json`:** `start` (100), `current`, `unit` (`"units"`), `updated` (Central date), `note`.
+**`bankroll.json`:** `start` (100), `current`, `early_current` (opener log), `unit` (`"units"`), `updated` (Central date), `note`.
 
 ## Setup
 

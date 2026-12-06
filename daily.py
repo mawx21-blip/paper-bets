@@ -36,6 +36,9 @@ def find_odds_api(g, lines):
     return best if bs > 1.7 else None
 
 def main():
+    with run_lock(): _main()
+
+def _main():
     ap = argparse.ArgumentParser(); ap.add_argument("--days", type=int, default=1); ap.add_argument("--sports", nargs="*"); ap.add_argument("--dry", action="store_true")
     a = ap.parse_args()
     sports = a.sports or list(SPORTS)
