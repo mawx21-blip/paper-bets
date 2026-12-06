@@ -82,7 +82,7 @@ python3 fetch_odds.py nfl nba cfb cbb
 
 One request per sport (`regions=us`, moneylines, spreads, totals, American odds). The free tier is about 500 requests a month, so this is a game-day call. Remaining-request headers go to `odds-api-usage.log`. If `ODDS_API_KEY` is unset, the script skips the call and the morning run keeps using the ESPN/DraftKings web line. The key is a price reference. No bet is sent.
 
-**All day: line snapshots and opener bets.** `python3 snapshot.py` (hourly; Grok Bot runs it, see `GROK.md`)
+**All day: line snapshots and opener bets.** `python3 snapshot.py` (hourly, run by GitHub Actions; see `GROK.md`)
 
 1. Refreshes ESPN games out to 9 days (football) or 3 days (basketball).
 2. Appends each new or changed DraftKings line to `data/lines/<sport>.csv` and records when each game's line was first seen (`data/lines/state.json`). `python3 snapshot.py --report` summarises when lines open.
@@ -175,7 +175,11 @@ Scripts expect this flat layout. `common.py` sets `BASE` to its own directory an
 | `fetch_opening.py` | ESPN core odds feed (DraftKings `open` and latest price per side) for completed games → `data/<sport>_opening.json`. Research only. Needs `sports.core.api.espn.com` reachable. |
 | `linemove.py` | Research: does the line move toward the model after it opens? Walk-forward regression of (close − open) on (model − open), open/close/model accuracy, and the v2 rules priced at the open with closing-line value. |
 | `snapshot.py` | Hourly line capture (`data/lines/`), first-seen times, opener paper bets (`bets_early.csv`), `--json` summary, `--report` on when lines open. |
-| `GROK.md` | Runbook for the scheduled runs (Grok Bot): commands, times, what to keep, what to report. |
+| `GROK.md` | Runbook for Grok Bot: where the results live and what to report. The schedule itself runs in GitHub Actions. |
+| `.github/workflows/paper-bets.yml` | GitHub Actions schedule: hourly `snapshot`, daily `settle` and `daily`, Monday `weekly` refresh. Commits results and `STATUS.md` after each run. Can also be run by hand ("Run workflow"). |
+| `status.py` | Writes `STATUS.md` and `data/status.json`: both logs, recent opener bets, recently opened lines, open bets, weights. No network. |
+| `STATUS.md` | One-page status, rewritten by every scheduled run. Public raw link: `https://raw.githubusercontent.com/mawx21-blip/paper-bets/main/STATUS.md`. |
+| `data/latest_snapshot.json` | The last `snapshot.py` run summary (what `--json` prints). |
 | `bets_early.csv` | Opener-strategy paper bets. Same columns as `bets.csv` plus `ev`, `clv_points`, `line_first_seen_ct`, `logged_ct`, `hours_to_start`, `weight_m`, `weight_t`. Price locked once logged. |
 | `data/lines/<sport>.csv` | Every new or changed line seen by `snapshot.py`, with ESPN's opening spread and total for reference. Append-only. |
 | `data/lines/state.json` | Per game: when its line was first seen, first and latest price, number of changes, and whether it was already up on the first run (baseline). |

@@ -1,0 +1,68 @@
+{
+  "updated_ct": "2026-12-06 17:32",
+  "last_job": "snapshot",
+  "last_snapshot_ct": "2026-12-06 17:32",
+  "opener_log": {
+    "graded": 0,
+    "open": 2,
+    "record": "0-0-0",
+    "units_staked": 0,
+    "profit_units": 0,
+    "roi": null,
+    "bankroll": 100,
+    "avg_clv_prob": null,
+    "avg_clv_points": null
+  },
+  "main_log": {
+    "graded": 0,
+    "open": 7,
+    "record": "0-0-0",
+    "units_staked": 0,
+    "profit_units": 0,
+    "roi": null,
+    "bankroll": 100,
+    "avg_clv_prob": null,
+    "avg_clv_points": null
+  },
+  "lines_opened_last_24h": 0,
+  "early_bets_last_24h": 2,
+  "weights": {
+    "nfl": {
+      "m": 0.567,
+      "t": 0.0,
+      "n": 118,
+      "m_coef": 0.567,
+      "m_se": 0.068,
+      "t_coef": 0.156,
+      "t_se": 0.116
+    },
+    "nba": {
+      "m": 0.174,
+      "t": 0.0,
+      "n": 141,
+      "m_coef": 0.174,
+      "m_se": 0.045,
+      "t_coef": 0.16,
+      "t_se": 0.056
+    },
+    "cfb": {
+      "m": 0.172,
+      "t": 0.251,
+      "n": 547,
+      "m_coef": 0.172,
+      "m_se": 0.024,
+      "t_coef": 0.251,
+      "t_se": 0.037
+    },
+    "cbb": {
+      "m": 0.102,
+      "t": 0.0,
+      "n": 782,
+      "m_coef": 0.102,
+      "m_se": 0.014,
+      "t_coef": 0.035,
+      "t_se": 0.016
+    }
+  },
+  "weights_updated": "2026-12-06"
+}

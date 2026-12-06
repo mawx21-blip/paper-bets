@@ -1,0 +1,43 @@
+{
+  "run_ct": "2026-12-06 17:32",
+  "sports": {
+    "nfl": {
+      "upcoming": 17,
+      "with_line": 17,
+      "new_openings": [],
+      "lines_moved": 9
+    },
+    "nba": {
+      "upcoming": 9,
+      "with_line": 5,
+      "new_openings": [],
+      "lines_moved": 1
+    },
+    "cfb": {
+      "upcoming": 3,
+      "with_line": 1,
+      "new_openings": [],
+      "lines_moved": 0
+    },
+    "cbb": {
+      "upcoming": 133,
+      "with_line": 5,
+      "new_openings": [],
+      "lines_moved": 4
+    }
+  },
+  "early_bets": [
+    {
+      "sport": "nfl",
+      "game": "Indianapolis Colts @ Philadelphia Eagles",
+      "bet_type": "moneyline",
+      "selection": "Indianapolis Colts",
+      "line": null,
+      "odds_american": 190,
+      "units": 2.0,
+      "ev": 0.1759,
+      "hours_to_start": 162.5
+    }
+  ],
+  "notes": []
+}
