@@ -10,7 +10,7 @@ from edges import *
 from logs import grade
 
 BLEND_W = 0.25
-START = {"nfl": "2026-10-08", "nba": "2026-11-15", "cfb": "2026-09-27", "cbb": "2026-11-20"}
+START = BT_START or {"nfl": "2026-10-08", "nba": "2026-11-15", "cfb": "2026-09-27", "cbb": "2026-11-20"}
 
 def market_sigmas(pairs):
     """pairs: list of (game, closing). Market closing-error SDs for margin and total, plus the moneyline curve width

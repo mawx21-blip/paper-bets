@@ -1,0 +1,79 @@
+# python3 period_report.py --since 2026-01-01 (Dec 6, 2026). $500 bankroll, $5 per unit.
+
+== opener: 48 bets | 23-25-0 | $500 -> $513.81 (+13.81, +4.9% on $281 wagered) | worst drop $55.2 | CLV pts 2.13 beat 0.633 | CLV prob 0.0564
+   sport  nfl         23 bets    12-11-0  +15.0%    +29.38 USD | CLV pts 2.56 beat 0.778 | prob 0.0643
+   sport  nba          3 bets      1-2-0  -42.8%     -5.35 USD | CLV pts None beat None | prob 0.02
+   sport  cfb         22 bets    10-12-0  -14.1%    -10.22 USD | CLV pts 1.95 beat 0.571 | prob 0.0554
+   season current     48 bets    23-25-0   +4.9%    +13.81 USD | CLV pts 2.13 beat 0.633 | prob 0.0564
+   type   spread       9 bets      4-5-0  -20.2%    -16.39 USD | CLV pts 2.56 beat 0.778 | prob None
+   type   total       21 bets    10-11-0   -7.7%     -5.22 USD | CLV pts 1.95 beat 0.571 | prob None
+   type   moneyline   18 bets      9-9-0  +26.7%    +35.41 USD | CLV pts None beat None | prob 0.0564
+   month  2026-10     14 bets      5-9-0  -27.3%    -12.63 USD | CLV pts 1.86 beat 0.643 | prob None
+   month  2026-11     26 bets    14-12-0  +13.2%    +25.25 USD | CLV pts 2.69 beat 0.615 | prob 0.0588
+   month  2026-12      8 bets      4-4-0   +2.7%     +1.18 USD | CLV pts 1.0 beat 0.667 | prob 0.0504
+
+== v2: 1601 bets | 726-873-2 | $500 -> $115.15 (-384.85, -5.2% on $7354 wagered) | worst drop $585.29 | CLV pts None beat None | CLV prob None
+   sport  nfl         64 bets    28-35-1   -2.9%     -9.55 USD | CLV pts None beat None | prob None
+   sport  nba        312 bets  128-184-0  -12.2%   -184.94 USD | CLV pts None beat None | prob None
+   sport  cfb        184 bets   72-111-1  -17.3%   -151.01 USD | CLV pts None beat None | prob None
+   sport  cbb       1041 bets  498-543-0   -0.8%    -39.35 USD | CLV pts None beat None | prob None
+   season 2025-26   1045 bets  493-552-0   -2.2%   -102.50 USD | CLV pts None beat None | prob None
+   season current    556 bets  233-321-2  -10.6%   -282.35 USD | CLV pts None beat None | prob None
+   type   spread     364 bets  159-204-1  -18.4%   -280.83 USD | CLV pts None beat None | prob None
+   type   total      773 bets  378-395-0   -6.9%   -222.45 USD | CLV pts None beat None | prob None
+   type   moneyline  464 bets  189-274-1   +4.5%   +118.43 USD | CLV pts None beat None | prob None
+   month  2026-01    463 bets  231-232-0   +4.9%   +102.13 USD | CLV pts None beat None | prob None
+   month  2026-02    297 bets  142-155-0   -1.5%    -20.04 USD | CLV pts None beat None | prob None
+   month  2026-03    215 bets   92-123-0  -15.9%   -150.41 USD | CLV pts None beat None | prob None
+   month  2026-04     51 bets    21-30-0  -10.7%    -25.32 USD | CLV pts None beat None | prob None
+   month  2026-05     14 bets      6-8-0   +2.4%     +1.61 USD | CLV pts None beat None | prob None
+   month  2026-06      5 bets      1-4-0  -52.3%    -10.45 USD | CLV pts None beat None | prob None
+   month  2026-10    126 bets    43-81-2  -23.8%   -148.26 USD | CLV pts None beat None | prob None
+   month  2026-11    328 bets  144-184-0   -6.9%   -108.57 USD | CLV pts None beat None | prob None
+   month  2026-12    102 bets    46-56-0   -5.5%    -25.51 USD | CLV pts None beat None | prob None
+
+# 2025-26 season, linemove.py --lag 7 (PB_SEASON=2025-26)
+{"sport": "nfl", "games": 204, "lag_days": 7, "avg_abs_move_spread": 1.37, "move_vs_model_gap_margin": {"coef": -0.049, "se": 0.046, "n": 204}, "move_vs_model_gap_total": {"coef": -0.001, "se": 0.051, "n": 202}, "result_vs_model_gap_margin": {"coef": -0.034, "se": 0.273, "n": 204}, "mae_margin": {"open": 9.95, "close": 9.76, "model": 10.31}, "bet_at_open_fixed_w0.25": {"bets": 50, "by_type": {"moneyline": 25, "total": 20, "spread": 5}, "staked": 49.0, "profit": 2.78, "roi": 0.057, "avg_clv_points": -0.42, "n_points": 25, "beat_close_share": 0.24, "avg_clv_prob": 0.0072, "n_prob": 25}, "opener_strategy_walkforward": {"bets": 0}, "weights_full_season": {"n": 204, "m": 0.0, "t": 0.0, "m_coef": -0.049, "m_se": 0.046, "t_coef": -0.001, "t_se": 0.051}}
+{"sport": "nba", "games": 1122, "lag_days": 7, "avg_abs_move_spread": 1.48, "move_vs_model_gap_margin": {"coef": 0.037, "se": 0.017, "n": 1122}, "move_vs_model_gap_total": {"coef": 0.051, "se": 0.018, "n": 1122}, "result_vs_model_gap_margin": {"coef": 0.014, "se": 0.112, "n": 1122}, "mae_margin": {"open": 11.33, "close": 11.1, "model": 11.72}, "bet_at_open_fixed_w0.25": {"bets": 353, "by_type": {"moneyline": 143, "spread": 88, "total": 122}, "staked": 335.8, "profit": -15.39, "roi": -0.046, "avg_clv_points": 0.06, "n_points": 210, "beat_close_share": 0.433, "avg_clv_prob": -0.005, "n_prob": 143}, "opener_strategy_walkforward": {"bets": 0}, "weights_full_season": {"n": 1122, "m": 0.0, "t": 0.0, "m_coef": 0.037, "m_se": 0.017, "t_coef": 0.051, "t_se": 0.018}}
+{"sport": "cfb", "games": 560, "lag_days": 7, "avg_abs_move_spread": 1.46, "move_vs_model_gap_margin": {"coef": 0.044, "se": 0.018, "n": 560}, "move_vs_model_gap_total": {"coef": 0.176, "se": 0.023, "n": 554}, "result_vs_model_gap_margin": {"coef": 0.181, "se": 0.128, "n": 560}, "mae_margin": {"open": 12.13, "close": 12.02, "model": 12.4}, "bet_at_open_fixed_w0.25": {"bets": 151, "by_type": {"total": 52, "spread": 49, "moneyline": 50}, "staked": 145.2, "profit": 34.41, "roi": 0.237, "avg_clv_points": 0.79, "n_points": 101, "beat_close_share": 0.495, "avg_clv_prob": 0.0083, "n_prob": 50}, "opener_strategy_walkforward": {"bets": 0}, "weights_full_season": {"n": 560, "m": 0.0, "t": 0.176, "m_coef": 0.044, "m_se": 0.018, "t_coef": 0.176, "t_se": 0.023}}
+{"sport": "cbb", "games": 4894, "lag_days": 7, "avg_abs_move_spread": 1.15, "move_vs_model_gap_margin": {"coef": 0.086, "se": 0.007, "n": 4894}, "move_vs_model_gap_total": {"coef": 0.066, "se": 0.009, "n": 4883}, "result_vs_model_gap_margin": {"coef": 0.143, "se": 0.044, "n": 4894}, "mae_margin": {"open": 9.0, "close": 8.9, "model": 9.28}, "bet_at_open_fixed_w0.25": {"bets": 1155, "by_type": {"total": 579, "spread": 291, "moneyline": 285}, "staked": 1008.5, "profit": 2.15, "roi": 0.002, "avg_clv_points": 0.13, "n_points": 870, "beat_close_share": 0.43, "avg_clv_prob": -0.0053, "n_prob": 285}, "opener_strategy_walkforward": {"bets": 1, "by_type": {"moneyline": 1}, "staked": 1.0, "profit": 0.19, "roi": 0.187, "avg_clv_points": null, "n_points": 0, "beat_close_share": null, "avg_clv_prob": 0.0159, "n_prob": 1}, "weights_full_season": {"n": 4894, "m": 0.086, "t": 0.066, "m_coef": 0.086, "m_se": 0.007, "t_coef": 0.066, "t_se": 0.009}}
+
+# Movement coefficient by book and month (both seasons)
+2025-26 nfl DK      2025-12 n=  63 move~gap -0.137 ± 0.121  avg |move| 1.60
+2025-26 nfl DK      all     n= 105 move~gap -0.155 ± 0.081  avg |move| 1.54
+2025-26 nfl ESPNBET 2025-10 n=  44 move~gap +0.068 ± 0.069  avg |move| 1.25
+2025-26 nfl ESPNBET 2025-11 n=  55 move~gap -0.007 ± 0.068  avg |move| 1.15
+2025-26 nfl ESPNBET all     n=  99 move~gap +0.033 ± 0.048  avg |move| 1.19
+2025-26 nba DK      2025-12 n= 198 move~gap +0.072 ± 0.038  avg |move| 1.25
+2025-26 nba DK      2026-01 n= 233 move~gap -0.030 ± 0.036  avg |move| 1.44
+2025-26 nba DK      2026-02 n= 166 move~gap +0.193 ± 0.058  avg |move| 1.77
+2025-26 nba DK      2026-03 n= 239 move~gap -0.044 ± 0.026  avg |move| 1.24
+2025-26 nba DK      2026-04 n= 144 move~gap +0.058 ± 0.052  avg |move| 2.01
+2025-26 nba DK      all     n=1062 move~gap +0.037 ± 0.017  avg |move| 1.49
+2025-26 nba ESPNBET 2025-11 n=  60 move~gap +0.060 ± 0.067  avg |move| 1.35
+2025-26 nba ESPNBET all     n=  60 move~gap +0.060 ± 0.067  avg |move| 1.35
+2025-26 cfb DK      2025-11 n=  45 move~gap +0.037 ± 0.055  avg |move| 0.83
+2025-26 cfb DK      2025-12 n=  46 move~gap +0.212 ± 0.119  avg |move| 2.40
+2025-26 cfb DK      all     n= 101 move~gap +0.149 ± 0.074  avg |move| 1.79
+2025-26 cfb ESPNBET 2025-10 n= 227 move~gap +0.036 ± 0.019  avg |move| 1.33
+2025-26 cfb ESPNBET 2025-11 n= 232 move~gap +0.019 ± 0.034  avg |move| 1.44
+2025-26 cfb ESPNBET all     n= 459 move~gap +0.032 ± 0.017  avg |move| 1.38
+2025-26 cbb DK      2025-11 n= 236 move~gap +0.136 ± 0.027  avg |move| 1.64
+2025-26 cbb DK      2025-12 n= 955 move~gap +0.050 ± 0.014  avg |move| 1.40
+2025-26 cbb DK      2026-01 n=1540 move~gap +0.048 ± 0.014  avg |move| 1.04
+2025-26 cbb DK      2026-02 n=1359 move~gap +0.133 ± 0.018  avg |move| 0.89
+2025-26 cbb DK      2026-03 n= 613 move~gap +0.318 ± 0.034  avg |move| 1.23
+2025-26 cbb DK      all     n=4716 move~gap +0.091 ± 0.007  avg |move| 1.13
+2025-26 cbb ESPNBET 2025-11 n= 178 move~gap +0.060 ± 0.028  avg |move| 1.67
+2025-26 cbb ESPNBET all     n= 178 move~gap +0.060 ± 0.028  avg |move| 1.67
+current nfl DK      2026-10 n=  44 move~gap +0.487 ± 0.115  avg |move| 3.28
+current nfl DK      2026-11 n=  71 move~gap +0.611 ± 0.092  avg |move| 3.18
+current nfl DK      all     n= 118 move~gap +0.567 ± 0.068  avg |move| 3.26
+current nba DK      2026-11 n= 115 move~gap +0.178 ± 0.048  avg |move| 1.83
+current nba DK      all     n= 141 move~gap +0.174 ± 0.045  avg |move| 1.81
+current cfb DK      2026-10 n= 278 move~gap +0.093 ± 0.024  avg |move| 1.97
+current cfb DK      2026-11 n= 259 move~gap +0.300 ± 0.043  avg |move| 2.40
+current cfb DK      all     n= 547 move~gap +0.172 ± 0.024  avg |move| 2.21
+current cbb DK      2026-11 n= 498 move~gap +0.118 ± 0.018  avg |move| 1.77
+current cbb DK      2026-12 n= 284 move~gap +0.058 ± 0.019  avg |move| 1.22
+current cbb DK      all     n= 782 move~gap +0.102 ± 0.014  avg |move| 1.57
