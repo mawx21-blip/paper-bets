@@ -77,7 +77,9 @@ def run(sport, full=False, horizon_days=2):
     start = dt.date.fromisoformat(SPORTS[sport]["start"])
     today = ct_now().date()
     days, d = [], start
-    while d <= today + dt.timedelta(days=horizon_days):
+    last_day = today + dt.timedelta(days=horizon_days)
+    if sport in SEASON_END: last_day = min(last_day, SEASON_END[sport])   # past season: stop at its end
+    while d <= last_day:
         days.append(d); d += dt.timedelta(days=1)
     have_final_days = {to_ct(g["date_utc"]).date() for g in store.values() if g["completed"]}
     todo = [d for d in days if d >= today - dt.timedelta(days=3) or d not in have_final_days]

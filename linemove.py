@@ -73,6 +73,7 @@ def collect(sport, lag):
     ok = lambda d: d and d != "ERR"
     pairs = [(g, opening.get(g["game_id"]), closing.get(g["game_id"])) for g in done]
     pairs = [(g, o, c) for g, o, c in pairs if ok(o) and ok(c) and o.get("spread_home_open") is not None and c.get("spread_home") is not None]
+    pairs = [(g, o, c) for g, o, c in pairs if "live" not in (o.get("provider") or "").lower()]   # in-game prices are not openers
     with_cl = [(g, c) for g, o, c in pairs]
     weeks = []
     wk, last = dt.date.fromisoformat(START[sport]), max(g["day"] for g in done)
@@ -106,7 +107,7 @@ def simulate(weeks, weight_fn):
             if not b: continue
             res, pr = grade(b["bet_type"], b["selection"], b["line"], b["odds"], g["home"], g["away"], g["home_score"], g["away_score"])
             kind, val = clv(b, r["c"], g["home"])
-            b.update(result=res, profit=pr * b["units"], clv_kind=kind, clv=val, wm=wm, wt=wt); bets.append(b)
+            b.update(result=res, profit=pr * b["units"], clv_kind=kind, clv=val, wm=wm, wt=wt, day=str(g["day"]), provider=r["o"].get("provider")); bets.append(b)
         seen += recs
     return bets
 

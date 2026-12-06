@@ -15,6 +15,27 @@ SPORTS = {
     "cbb":   dict(path="basketball/mens-college-basketball", start="2026-11-01", params={"groups": "50"}, odds_key="basketball_ncaab",   label="CBB"),
 }
 
+# ---- Past seasons (research only) ----
+# Set PB_SEASON=2025-26 to point every script at data/seasons/2025-26/ with that season's dates. Unset (the default), the
+# scripts work on the current season exactly as before. `end` stops fetch_scores at the season's last games; `bt_start` is
+# where the walk-forward backtest starts (same points in the season as the current START dates in backtest.py).
+PAST_SEASONS = {
+    "2025-26": dict(
+        start={"nfl": "2025-09-01", "nba": "2025-10-20", "cfb": "2025-08-20", "cbb": "2025-11-01"},
+        end={"nfl": "2026-02-15", "nba": "2026-06-30", "cfb": "2026-01-25", "cbb": "2026-04-10"},
+        bt_start={"nfl": "2025-10-09", "nba": "2025-11-16", "cfb": "2025-09-28", "cbb": "2025-11-21"}),
+}
+SEASON = os.environ.get("PB_SEASON") or None
+SEASON_END, BT_START = {}, None
+if SEASON:
+    if SEASON not in PAST_SEASONS: raise SystemExit(f"unknown PB_SEASON {SEASON!r}; known: {', '.join(PAST_SEASONS)}")
+    _cfg = PAST_SEASONS[SEASON]
+    DATA = os.path.join(BASE, "data", "seasons", SEASON)
+    os.makedirs(DATA, exist_ok=True)
+    for _s in SPORTS: SPORTS[_s]["start"] = _cfg["start"][_s]
+    SEASON_END = {s: dt.date.fromisoformat(d) for s, d in _cfg["end"].items()}
+    BT_START = dict(_cfg["bt_start"])
+
 def ct_now():
     return dt.datetime.now(CT)
 

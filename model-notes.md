@@ -106,9 +106,31 @@ New: `snapshot.py` (hourly line capture and opener bets), `bets_early.csv`, `dat
 
 **First live run** (Dec 6, 4:42 PM CT): 30 lines captured as baseline (opening times unknown for games already lined), one opener bet logged (Grizzlies moneyline +234 vs Spurs, 1.5u, EV +5.7%, 52 hours before tip).
 
+## Calendar 2026 backtest and last season (Dec 6, 2026): the opener edge is not stable
+
+Added past-season support (`PB_SEASON=2025-26` points every script at `data/seasons/2025-26/`; the default is unchanged), downloaded all 8,892 games of 2025-26 with opening and closing lines from ESPN's core feed (`fetch_opening.py --closing`; in-game "Live Odds" items excluded), and `period_report.py` to backtest any date range across seasons. Output: `data/calendar2026_v1.txt`.
+
+**Calendar 2026 (Jan 1 to Dec 6), $500 bankroll at $5 a unit:**
+- Opener strategy: 48 bets, all from this fall, $500 → $513.81 (+4.9% on $281 wagered), +2.1 points average closing-line value. It placed **no bets on last season's 2026 games**, because the walk-forward weights never cleared the gate.
+- v2 morning model at the close: 1,601 bets, $500 → $115.15 (−5.2% on $7,354 wagered, worst drop $585). That is roughly the vig: no edge.
+
+**Why the opener strategy sat out last season.** The line moved toward the model far less in 2025-26 (lag 7, close − open on model − open):
+
+| Sport | 2025-26 | 2026-27 so far |
+| --- | --- | --- |
+| NFL | −0.05 ± 0.05 | 0.57 ± 0.07 |
+| NBA | 0.04 ± 0.02 | 0.17 ± 0.05 |
+| CFB | 0.04 ± 0.02 (totals 0.18) | 0.17 ± 0.02 |
+| CBB | 0.09 ± 0.01 (totals 0.07) | 0.10 ± 0.01 |
+
+By book and month (`movesplit.py`): last season's DraftKings NFL lines (Dec 2025, n = 63) also show nothing (−0.14 ± 0.12), so it is not just ESPN BET vs DraftKings. What differs is the size of the move: this season's NFL lines move 3.2 points open to close on average, last season's 1.2 to 1.6. CFB 2.2 vs 1.4. This season's recorded openers look much earlier and softer, and that is where this season's edge comes from. Only CBB is steady across both seasons (about 0.09, rising late: March 2026 0.32 ± 0.03), and at that size the expected gain rarely covers the vig, so the +2% EV bar correctly takes almost no CBB bets.
+
+**What it means.** The NFL opener edge is real in this season's data, but it is one season, and it depends on catching lines very early. Whether those early numbers can actually be bet, and when they post, is exactly what the hourly snapshot log measures. The 3-SE gate did its job: it kept the strategy out of last season when the effect wasn't there. Don't loosen it.
+
 ## Change log
 - Dec 6, 2026: v1 created.
 - Dec 6, 2026: v2. EV bar (+2%), market-anchored prices, daily.py no-spread fix, walk-forward lambda and sigma in the backtest, checks.py, sigma.json from all games. Backtest −10.6% on 556 bets (`data/backtest_v2.txt`). Evidence and reasons above.
 - Dec 6, 2026: added `fetch_opening.py` and `linemove.py` (research only, no change to the betting rules). Opening lines come from ESPN's core odds feed (`open` vs `current` per side), checked by hand on Chargers @ Buccaneers: Bucs opened +1.5, closed −6; total 46.5 → 41.5. Next test: whether (model − open) predicts (close − open).
 - Dec 6, 2026: opening-line study (see section above). `fetch_opening.py` parses item-level totals; `linemove.py` adds `--lag` and a result-vs-gap regression. Data in `data/*_opening.json`, output in `data/linemove_v1.txt`.
 - Dec 6, 2026: opener strategy and hourly snapshots (`snapshot.py`, `bets_early.csv`, `data/early_weights.json`, `GROK.md`); `settle.py` grades both logs and adds `clv_points` for the opener log; shared run lock in `common.py`; `edges.evaluate` takes a separate totals weight (`w_t`). Evidence in the section above.
+- Dec 6, 2026: past-season support (`PB_SEASON`, `common.PAST_SEASONS`), 2025-26 data in `data/seasons/2025-26/`, `fetch_opening.py --closing` and live-odds exclusion, `period_report.py`, `movesplit.py`. Calendar-2026 results above. No betting-rule change.

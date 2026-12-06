@@ -181,6 +181,10 @@ Scripts expect this flat layout. `common.py` sets `BASE` to its own directory an
 | `data/lines/state.json` | Per game: when its line was first seen, first and latest price, number of changes, and whether it was already up on the first run (baseline). |
 | `data/early_weights.json` | Opener blend weights per sport (`m` spreads/moneylines, `t` totals) from `linemove.py --write-weights`. 0 = market off. |
 | `data/opener_strategy_v1.txt` | `linemove.py` output (lag 7) behind the first weights, Dec 6, 2026. |
+| `period_report.py` | Backtest both strategies over any date range across seasons (`--since 2026-01-01`), with a dollar bankroll view (`--bankroll 500`). |
+| `movesplit.py` | Line-movement coefficient by book and month for one season. |
+| `data/seasons/<season>/` | Past seasons (games, opening and closing lines). Scripts use it when `PB_SEASON` is set, e.g. `PB_SEASON=2025-26 python3 linemove.py`. Unset, everything works on the current season. |
+| `data/calendar2026_v1.txt` | Calendar-2026 backtest and last-season movement study (Dec 6, 2026). See `model-notes.md`. |
 | `checks.py` | Sanity checks: at zero model weight the market cannot disagree with itself (synthetic cases plus a market-only backtest). Run before trusting any change. |
 | `logs.py` | CSV read, write, upsert, and grading math. |
 | `model-notes.md` | Why the model is built this way, the known gaps, and the change log. |
