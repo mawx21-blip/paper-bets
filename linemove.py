@@ -7,7 +7,9 @@ For each completed game, ratings are refit walk-forward (games before that week 
  2. Accuracy: average miss vs the final result for the open, the close and the model.
  3. Bet-at-open simulation: the v2 rules (edges.evaluate / pick_bet) priced at the OPENING line, graded on the result,
     plus closing-line value: points gained on spreads/totals and no-vig probability gained on moneylines.
-Usage: python3 linemove.py [sport ...] [--w 0.25]"""
+Usage: python3 linemove.py [sport ...] [--w 0.25] [--lag DAYS]
+--lag drops the last DAYS of games from each fit, to check that an opener posted early (a look-ahead line) is not being
+"predicted" by a model that saw games the opener did not."""
 import json, os, sys, argparse, datetime as dt
 import numpy as np
 from common import *
@@ -33,7 +35,7 @@ def clv(b, op, cl, home):
     ch, ca = devig(cl["ml_home"], cl["ml_away"])
     return "prob", (ch if b["selection"] == home else ca) - b["novig"]
 
-def study(sport, w):
+def study(sport, w, lag=0):
     op_p, cl_p = os.path.join(DATA, f"{sport}_opening.json"), os.path.join(DATA, f"{sport}_closing.json")
     if not (os.path.exists(op_p) and os.path.exists(cl_p)): return None
     opening, closing = json.load(open(op_p)), json.load(open(cl_p))
@@ -50,7 +52,7 @@ def study(sport, w):
         prior = [(g, c) for g, c in with_cl if g["day"] < wk]
         if len(prior) >= MIN_SIGMA_GAMES:
             sig_m, sig_t, sig_ml = market_sigmas(prior)
-            m = Model(sport).fit([g for g in done if g["day"] < wk], keep=full.keep)
+            m = Model(sport).fit([g for g in done if g["day"] < wk - dt.timedelta(days=lag)], keep=full.keep)
             for g, o, c in pairs:
                 if not (wk <= g["day"] < wk_end): continue
                 p = m.predict(g)
@@ -75,6 +77,7 @@ def study(sport, w):
                avg_abs_move_spread=round(float(np.mean(np.abs(R["close_m"] - R["open_m"]))), 2),
                move_vs_model_gap_margin=reg(R["model_m"] - R["open_m"], R["close_m"] - R["open_m"]),
                move_vs_model_gap_total=reg((R["model_t"] - R["open_t"])[t_ok], (R["close_t"] - R["open_t"])[t_ok]),
+               result_vs_model_gap_margin=reg(R["model_m"] - R["open_m"], R["margin"] - R["open_m"]),
                mae_margin=dict(open=round(float(np.mean(np.abs(R["open_m"] - R["margin"]))), 2),
                                close=round(float(np.mean(np.abs(R["close_m"] - R["margin"]))), 2),
                                model=round(float(np.mean(np.abs(R["model_m"] - R["margin"]))), 2)))
@@ -88,8 +91,8 @@ def study(sport, w):
     return out
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(); ap.add_argument("sports", nargs="*"); ap.add_argument("--w", type=float, default=0.25)
+    ap = argparse.ArgumentParser(); ap.add_argument("sports", nargs="*"); ap.add_argument("--w", type=float, default=0.25); ap.add_argument("--lag", type=int, default=0)
     a = ap.parse_args()
     for s in (a.sports or SPORTS):
-        o = study(s, a.w)
+        o = study(s, a.w, a.lag)
         print(json.dumps(o) if o else f'{{"sport": "{s}", "note": "no opening or closing file yet"}}')

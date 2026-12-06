@@ -1,5 +1,5 @@
-"""Fetch ESPN/DraftKings OPENING lines (plus the latest number ESPN shows) for completed games into data/<sport>_opening.json.
-Source: ESPN's core odds feed, which keeps an `open` and a `current` price per side. Used only for research (does the model
+"""Fetch ESPN/DraftKings OPENING lines (plus the close ESPN shows) for completed games into data/<sport>_opening.json.
+Source: ESPN's core odds feed, which keeps `open`, `close` and `current` prices. Used only for research (does the model
 predict open -> close line movement?). PAPER ONLY: reading a price is not using a sportsbook.
 Usage: python3 fetch_opening.py [sport ...]      Re-running only fetches games not stored yet (or stored as ERR)."""
 import sys, json, os, time, requests
@@ -26,20 +26,21 @@ def _get(url):
     r = requests.get(url, timeout=30); r.raise_for_status(); return r.json()
 
 def parse(item):
-    h, a, t = item.get("homeTeamOdds") or {}, item.get("awayTeamOdds") or {}, item.get("total") or {}
-    def side(d, when, key, field="american"):
-        return ((d.get(when) or {}).get(key) or {}).get(field)
+    """Per side: homeTeamOdds/awayTeamOdds.{open,close}.{pointSpread,spread,moneyLine}.american.
+    Totals: item-level {open,close}.{total,over,under}.american (checked on the live feed, Dec 6, 2026)."""
+    h, a = item.get("homeTeamOdds") or {}, item.get("awayTeamOdds") or {}
+    def side(d, when, key):
+        return ((d.get(when) or {}).get(key) or {}).get("american")
     out = dict(provider=(item.get("provider") or {}).get("name"))
-    for when, tag in (("open", "open"), ("current", "last")):
-        out[f"spread_home_{tag}"] = _spread(side(h, when, "pointSpread"))
-        out[f"spread_home_odds_{tag}"] = _num(side(h, when, "spread"))
-        out[f"spread_away_odds_{tag}"] = _num(side(a, when, "spread"))
-        out[f"ml_home_{tag}"] = _num(side(h, when, "moneyLine"))
-        out[f"ml_away_{tag}"] = _num(side(a, when, "moneyLine"))
-        tw = t.get(when) or {}
-        out[f"total_{tag}"] = _num(tw.get("total"))
-        out[f"over_odds_{tag}"] = _num(tw.get("over"))
-        out[f"under_odds_{tag}"] = _num(tw.get("under"))
+    for when in ("open", "close"):
+        out[f"spread_home_{when}"] = _spread(side(h, when, "pointSpread"))
+        out[f"spread_home_odds_{when}"] = _num(side(h, when, "spread"))
+        out[f"spread_away_odds_{when}"] = _num(side(a, when, "spread"))
+        out[f"ml_home_{when}"] = _num(side(h, when, "moneyLine"))
+        out[f"ml_away_{when}"] = _num(side(a, when, "moneyLine"))
+        out[f"total_{when}"] = _num(side(item, when, "total"))
+        out[f"over_odds_{when}"] = _num(side(item, when, "over"))
+        out[f"under_odds_{when}"] = _num(side(item, when, "under"))
     return out
 
 def one(sport, g):

@@ -67,7 +67,33 @@ Reproducibility note: rerunning v1's code on the committed data gives NFL +4.8% 
 ### Where an edge could actually come from (next)
 A model built only from final scores almost never beats the close. Better places to look: line shopping across books with The Odds API, betting early numbers that later move (measured by CLV), and injury / news input. NBA totals ratings should be fixed or switched off before any of that.
 
+## Opening-line study (Dec 6, 2026): research only, betting rules unchanged
+
+Data: DraftKings opening and closing lines from ESPN's core odds feed for every completed game this season (`fetch_opening.py`, 3,409 games with an opening spread). Its closing spreads match the pickcenter closes in `*_closing.json` on all 2,982 games that have both. Output saved in `data/linemove_v1.txt`.
+
+**The line moves toward the model after it opens, in every sport.** Regressing (close − open) on (model − open), walk-forward:
+
+| Sport | Model current | Model 7 days stale | Model 14 days stale |
+| --- | --- | --- | --- |
+| NFL | 0.66 ± 0.06 | 0.57 ± 0.07 | 0.47 ± 0.07 |
+| NBA | 0.27 ± 0.05 | 0.17 ± 0.05 | 0.15 ± 0.04 |
+| CFB | 0.31 ± 0.02 | 0.17 ± 0.02 | 0.10 ± 0.02 |
+| CBB | 0.15 ± 0.02 | 0.10 ± 0.01 | 0.08 ± 0.01 |
+
+Read 0.57 as: when the model is 4 points off the opener, the close ends up about 2.3 points closer to the model on average. The stale-model runs are there because we don't know when each opener was posted. A look-ahead opener posted before games the model already saw would make the model look smarter than it is. The effect shrinks as the model is held back but stays many standard errors from zero, so the leak isn't the whole story.
+
+Why this can be true when v1 and v2 found nothing against the close: the opener is a noisier number than the close. Any independent estimate, even a plain power rating, points toward where the market will correct it. The close has already absorbed that correction, which is why the model adds nothing there.
+
+Does the gap to the opener predict the actual result (not just the close)? Weakly: CBB 0.16 ± 0.08 (current), 0.13 ± 0.06 (7 days stale); NFL and NBA positive but with wide error bars; CFB ≈ 0.
+
+Bet-at-open simulation (v2 rules, w = 0.25, model 7 days stale): average closing-line value on spreads and totals is +2.2 pts NFL, +1.5 NBA, +1.2 CFB, +0.45 CBB. Win/loss return is noise at these sample sizes (NFL −2.9%, NBA +19.8%, CFB −16.2%, CBB +1.6%). CLV is the number to trust.
+
+Caveats: (1) We don't know what time each opener was posted, or what limits it had. Openers are often low-limit and move fast, so the ESPN open is a best case for what a real early bet could get. (2) CBB totals barely move toward the model (0.03 to 0.05), so the model's CBB totals have no use even at the open. (3) Small NFL and NBA samples.
+
+Next: capture our own lines at known times (as soon as they post, and at the morning run) and log CLV live. Build a bet-the-open variant whose blend weight per sport comes from the walk-forward movement coefficient, with CBB totals switched off.
+
 ## Change log
 - Dec 6, 2026: v1 created.
 - Dec 6, 2026: v2. EV bar (+2%), market-anchored prices, daily.py no-spread fix, walk-forward lambda and sigma in the backtest, checks.py, sigma.json from all games. Backtest −10.6% on 556 bets (`data/backtest_v2.txt`). Evidence and reasons above.
 - Dec 6, 2026: added `fetch_opening.py` and `linemove.py` (research only, no change to the betting rules). Opening lines come from ESPN's core odds feed (`open` vs `current` per side), checked by hand on Chargers @ Buccaneers: Bucs opened +1.5, closed −6; total 46.5 → 41.5. Next test: whether (model − open) predicts (close − open).
+- Dec 6, 2026: opening-line study (see section above). `fetch_opening.py` parses item-level totals; `linemove.py` adds `--lag` and a result-vs-gap regression. Data in `data/*_opening.json`, output in `data/linemove_v1.txt`.

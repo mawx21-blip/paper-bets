@@ -179,6 +179,8 @@ Scripts expect this flat layout. `common.py` sets `BASE` to its own directory an
 | `data/<sport>_games.json` | Cached ESPN games. |
 | `data/<sport>_closing.json` | Cached closing lines. |
 | `data/backtest_v1.txt` | The v1 backtest numbers quoted above. Keep this file. New runs do not replace it unless someone does that on purpose and writes the reason in `model-notes.md`. |
+| `data/<sport>_opening.json` | Cached DraftKings opening and closing lines from ESPN's core odds feed (`fetch_opening.py`). |
+| `data/linemove_v1.txt` | Opening-line study output (Dec 6, 2026). See `model-notes.md`. |
 | `data/backtest_v2.txt` | The v2 backtest numbers quoted above (Dec 6, 2026). Same keep rule. |
 | `data/fetch_closing.out` | Console note from the closing-line fetch (counts only). |
 
