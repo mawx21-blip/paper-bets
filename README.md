@@ -2,7 +2,7 @@
 
 This is a **paper** sports-betting model. The bankroll is **100 pretend units**. Nothing here places a bet, logs into a sportsbook, or moves money. Lines are read so the model can be scored against them. A unit is a counting chip in `bankroll.json` and `bets.csv`, not a dollar at a book.
 
-It covers four sports: **NFL**, **NBA**, **college football (FBS)**, and **men's college basketball (Division I)**. It looks at three markets: **moneyline**, **spread**, and **total**. It logs a paper bet only when its probability beats the no-vig market probability by **at least 2.5%**. Stake size is **0.5 to 2 units** (quarter-unit steps). At most one bet per game.
+It covers four sports: **NFL**, **NBA**, **college football (FBS)**, and **men's college basketball (Division I)**. It looks at three markets: **moneyline**, **spread**, and **total**. It logs a paper bet only when the **expected value at the actual odds is at least +2%** of the stake. Stake size is **0.5 to 2 units** (quarter-unit steps). At most one bet per game. (v1 used a 2.5% edge over the no-vig probability instead; see v2 below.)
 
 The season in this repo is **2026–27**. Dates, ESPN caches, and the season-start days in `common.py` belong to that season. Leave those years alone.
 
@@ -26,16 +26,20 @@ Margins are capped before the fit so one blowout cannot dominate: NFL 28, NBA 30
 
 A team's totals rating is how far its games sit above or below the league scoring level (pace and scoring together). NBA adds the back-to-back term on the total as well.
 
-**Probabilities.** A normal curve around the predicted margin and the predicted total. The standard deviations in `data/sigma.json` are the market's own closing-line errors this season, not the model's raw residuals:
+**Probabilities (anchored to the market, v2).** Every win probability starts from the market's own no-vig probability for that side (proportional de-vig). The model only moves it:
+
+`my prob = market no-vig prob + (curve prob at the blended number − curve prob at the market number)`
+
+The curve is a normal curve around the margin or total. Its standard deviations in `data/sigma.json` are the market's own closing-line errors this season (all completed games with a closing line), not the model's raw residuals:
 
 | Sport | Margin | Total | Moneyline curve |
 | --- | ---: | ---: | ---: |
-| NFL | 11.53 | 12.91 | 11.25 |
-| NBA | 12.25 | 18.43 | 13.50 |
-| College football | 15.21 | 15.35 | 14.50 |
-| Men's college basketball | 11.71 | 16.83 | 12.00 |
+| NFL | 11.75 | 13.11 | 11.25 |
+| NBA | 13.65 | 18.14 | 13.50 |
+| College football | 14.93 | 15.00 | 14.75 |
+| Men's college basketball | 11.75 | 16.75 | 12.00 |
 
-Whole-number lines can push (stake returned). Half-point lines cannot. Moneyline probabilities use the separate moneyline curve so a "edge" is not just the shape of the curve. The book's margin is removed by proportional de-vig before any comparison.
+Because only the *difference* between two points on the curve is used, the curve's shape cannot create an edge on its own: with the model at zero weight, every edge is exactly zero (`checks.py` enforces this). Whole-number lines can push (stake returned). Half-point lines cannot. Moneylines and spreads need the market spread as their anchor, so a game with no spread gets no margin bet.
 
 **25% blend.** The number that is priced is not the raw model. It is the market number, moved a quarter of the way toward the model:
 
@@ -48,12 +52,12 @@ v1's backtest (below) showed the closing line beats the raw ratings, and that th
 - Skip a market when the raw model differs from the line by more than half a standard deviation (about 6 points in the NFL). That gap is treated as news.
 - Skip a computed edge above 15%. An edge that large is treated as a broken comparison.
 - No moneyline price longer than +250. The tails of the normal curve are the least trustworthy part.
-- One bet per game: the largest edge that still clears 2.5%.
+- One bet per game: the highest expected value that still clears +2%.
 - Never bet a game that has already started (Central Time).
 
-**Stake.** 0.5 units at a 2.5% edge, rising in a straight line to 2 units at 7.5% and above, rounded to the nearest 0.25.
+**Expected value and stake.** `EV = P(win) × (decimal odds − 1) − P(loss)` per unit staked, at the odds actually logged (the juice is paid, so it counts). Bet at EV ≥ +2%. Stake is 0.5 units at +2% EV, rising in a straight line to 2 units at +8% and above, rounded to the nearest 0.25.
 
-Edge itself is `my win probability (pushes removed) − the market's no-vig probability` for that same side.
+Edge is still logged: `my win probability (pushes removed) − the market's no-vig probability` for that same side. At −110, a 2.5% edge is only about +0.2% EV, which is why v2 bets on EV instead.
 
 ## Daily flow
 
@@ -65,7 +69,7 @@ Times are Central (`America/Chicago`).
 2. Refits ratings on completed games only.
 3. Reads a line. If `data/odds_<sport>.json` was written by `fetch_odds.py` in the last 12 hours, that file is the line and the source is logged as `the-odds-api:<book>`. Otherwise the line is ESPN's embedded DraftKings number, logged as `web line (ESPN/DraftKings)`. `daily.py` does not call The Odds API itself.
 4. Writes every upcoming game in the window to `games.csv`.
-5. Appends any bet at a 2.5% edge or better to `bets.csv`. An existing `bet_id` is left untouched, so the price stays the price that was logged first.
+5. Appends any bet at +2% EV or better to `bets.csv`. An existing `bet_id` is left untouched, so the price stays the price that was logged first.
 
 Useful flags: `--days 1` (default window), `--sports nfl nba`, `--dry` (print only, write nothing).
 
@@ -92,7 +96,7 @@ One request per sport (`regions=us`, moneylines, spreads, totals, American odds)
 
 Positive CLV means the market moved toward the bet. Average CLV is the cleanest check that the logged prices were better than the close.
 
-**Backtest, when you change the model.** `python3 backtest.py` walks forward week by week, refitting on games before that week, and grades would-have-bet results against the closing line. With no `--w` flag it also rewrites `data/sigma.json`. `python3 blendcheck.py` regresses the actual margin and total on the closing line plus (model − line). Read both before trusting a new weight or a new feature. Closing lines are the hardest prices; a morning line can differ.
+**Backtest, when you change the model.** First `python3 checks.py`: with the model at zero weight it must place zero bets. Then `python3 backtest.py` walks forward week by week, refitting the ratings, lambda and the curve widths on games before that week only, and grades would-have-bet results against the closing line. With no `--w` flag it also rewrites `data/sigma.json`. `python3 blendcheck.py` regresses the actual margin and total on the closing line plus (model − line). Read both before trusting a new weight or a new feature. Closing lines are the hardest prices; a morning line can differ.
 
 ## Graduation bar
 
@@ -104,9 +108,25 @@ The paper log graduates only when **all** of these are true, measured on bets in
 - **Positive average CLV**.
 - **Worst drawdown under 20 units** (largest peak-to-trough drop in cumulative `profit_units`).
 
-v1 has not cleared this. The live log seeded here is 7 open bets on 2026-12-06, nothing graded, bankroll still 100. The historical backtest below is negative. Clearing the bar is evidence about the paper log. It is not a license to add real-money betting, a sportsbook account, or credentials to this repo.
+Neither v1 nor v2 has cleared this. The live log seeded here is 7 open bets on 2026-12-06, logged under the v1 rules (their prices stay locked), nothing graded, bankroll still 100. Both historical backtests below are negative. Clearing the bar is evidence about the paper log. It is not a license to add real-money betting, a sportsbook account, or credentials to this repo.
 
-## Honest v1 backtest
+## Honest v2 backtest (current rules)
+
+Saved output: `data/backtest_v2.txt`. Same windows and closing lines as v1, but fully walk-forward (ratings, lambda and curve widths from earlier games only), anchored prices, and the +2% EV bar.
+
+| Sport | Bets | Record | Staked | Profit (units) | Return |
+| --- | ---: | --- | ---: | ---: | ---: |
+| NFL | 50 | 20-29-1 | 52.2 | −9.38 | −18.0% |
+| NBA | 40 | 17-23-0 | 41.8 | −0.43 | −1.0% |
+| College football | 181 | 71-109-1 | 171.8 | −30.25 | −17.6% |
+| Men's college basketball | 285 | 125-160-0 | 266.0 | −16.40 | −6.2% |
+| **All** | **556** |  | **531.8** | **−56.47** | **−10.6%** |
+
+This is worse than v1's −5.2%, and it is the more honest number. v1's figure was helped by bets the math manufactured: at zero model weight v1 still placed 177 bets (165 moneylines), and they happened to land +3.6%. A model with no information should lose about the juice (roughly −4.5%) plus noise. −10.6% on 556 bets is within that noise. The market-only check now places 0 bets.
+
+The model still adds nothing on top of the close (`blendcheck.py`, weight on model − line): NFL −0.2 ± 0.5, NBA 0.0 ± 0.3, college football −0.2 ± 0.1, college basketball 0.0 ± 0.1 on margin. On NBA totals it is −1.0 ± 0.4, meaning the totals ratings point the wrong way there. Other weights, same rules: pure model (1.0) −8.1% on 1,047 bets; 0.5 is −9.1% on 1,143 bets.
+
+## Honest v1 backtest (kept for the record)
 
 Saved output: `data/backtest_v1.txt`. Walk-forward versus ESPN/DraftKings **closing** lines, model fit only on earlier games, then priced with the 25% blend and the v1 guards. Windows start early/mid October (NFL), mid-November (NBA), late September (college football), and late November (college basketball), through December 5, 2026.
 
@@ -139,11 +159,12 @@ Scripts expect this flat layout. `common.py` sets `BASE` to its own directory an
 | `fetch_odds.py` | The Odds API → `data/odds_<sport>.json`, one preferred book per game. Reads `ODDS_API_KEY` from the environment. Appends `odds-api-usage.log`. |
 | `fetch_closing.py` | ESPN summary `pickcenter` closing lines for completed games → `data/<sport>_closing.json`. Used by the backtest and by `settle.py` for CLV. |
 | `model.py` | Ridge margin ratings, shrunk home edge, NBA back-to-back, totals ratings, cross-validated lambda. |
-| `edges.py` | Normal-curve win/push probabilities, de-vig, edge, stake size, guards, one bet per game. |
+| `edges.py` | De-vig, market-anchored win/push probabilities, edge, expected value, stake size, guards, one bet per game. |
 | `daily.py` | Morning paper run. Blend, line choice, `games.csv`, `bets.csv`. |
 | `settle.py` | Next-morning grading, closing line, CLV, `bankroll.json`. |
-| `backtest.py` | Walk-forward backtest vs the close. Rewrites `data/sigma.json` when run without `--w`. |
+| `backtest.py` | Walk-forward backtest vs the close (ratings, lambda and curve widths from earlier games only). Rewrites `data/sigma.json` when run without `--w`. |
 | `blendcheck.py` | Does the model add anything once the closing line is known? |
+| `checks.py` | Sanity checks: at zero model weight the market cannot disagree with itself (synthetic cases plus a market-only backtest). Run before trusting any change. |
 | `logs.py` | CSV read, write, upsert, and grading math. |
 | `model-notes.md` | Why the model is built this way, the known gaps, and the change log. |
 | `bets.csv` | Paper bets. Price is locked once the row exists. |
@@ -156,6 +177,7 @@ Scripts expect this flat layout. `common.py` sets `BASE` to its own directory an
 | `data/<sport>_games.json` | Cached ESPN games. |
 | `data/<sport>_closing.json` | Cached closing lines. |
 | `data/backtest_v1.txt` | The v1 backtest numbers quoted above. Keep this file. New runs do not replace it unless someone does that on purpose and writes the reason in `model-notes.md`. |
+| `data/backtest_v2.txt` | The v2 backtest numbers quoted above (Dec 6, 2026). Same keep rule. |
 | `data/fetch_closing.out` | Console note from the closing-line fetch (counts only). |
 
 `data/odds_<sport>.json` is created locally by `fetch_odds.py` and is not part of the seed. It holds prices, not the API key.

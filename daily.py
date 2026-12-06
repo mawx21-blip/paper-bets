@@ -1,5 +1,5 @@
 """Daily picks run (PAPER ONLY). Refreshes scores, refits ratings, grabs lines, logs every upcoming game to games.csv and any
-bets with edge >= 2.5% to bets.csv.  Usage: python3 daily.py [--days 1] [--sports nfl nba] [--dry]
+bets with expected value >= 2% at the logged odds to bets.csv.  Usage: python3 daily.py [--days 1] [--sports nfl nba] [--dry]
 Lines: The Odds API if data/odds_<sport>.json is fresh (see fetch_odds.py, needs ODDS_API_KEY), otherwise ESPN's embedded
 DraftKings numbers, logged as 'web line (ESPN/DraftKings)'. No sportsbook is ever contacted or used."""
 import argparse, json, os, difflib, re, datetime as dt
@@ -67,11 +67,9 @@ def main():
                 row.update(model_spread_home=round(-pred[0], 1), model_total=round(pred[1], 1), model_home_prob=round(ncdf(pred[0] / sig_m), 3))
             elif not note: note = "team not rated (non-D1/FCS)"
             if pred and mk:
-                mm = -mk["spread_home"] if mk.get("spread_home") is not None else None
-                tt = mk.get("total")
-                pm = pred[0] if mm is None else mm + BLEND_W * (pred[0] - mm)
-                pt = pred[1] if tt is None else tt + BLEND_W * (pred[1] - tt)
-                cands = evaluate(pm, pt, sig_m, sig_t, mk, g["home"], g["away"], gap_m=pred[0] - (mm if mm is not None else pred[0]), gap_t=pred[1] - (tt if tt is not None else pred[1]), sig_ml=sig_ml)
+                # evaluate() blends toward the market and anchors to its no-vig prices. With no market spread it prices no
+                # moneyline or spread (v1 priced those off the raw model with the gap guard switched off).
+                cands = evaluate(pred[0], pred[1], BLEND_W, sig_m, sig_t, mk, g["home"], g["away"], sig_ml=sig_ml)
                 bet, note = pick_bet(cands)
                 if bet:
                     bet.update(bet_id=f"{g['day']}-{s}-{g['game_id']}-{bet['bet_type']}", date=str(g["day"]), sport=s, game=f"{g['away']} @ {g['home']}", line_source=src)
@@ -79,7 +77,7 @@ def main():
                 else:
                     row["bet_taken"] = "N"
             game_rows.append(row)
-            tag = f"BET {bet['units']}u {bet['selection']} {bet['bet_type']} {bet['line'] if bet['line'] is not None else ''} @{bet['odds']:+.0f} edge {bet['edge']:.1%}" if bet else f"pass ({note})"
+            tag = f"BET {bet['units']}u {bet['selection']} {bet['bet_type']} {bet['line'] if bet['line'] is not None else ''} @{bet['odds']:+.0f} edge {bet['edge']:.1%} EV {bet['ev']:+.1%}" if bet else f"pass ({note})"
             line = f"{s.upper():3} {g['ct'].strftime('%a %I:%M %p')} {g['away']} @ {g['home']} | mkt spread(home) {row.get('spread_home')} tot {row.get('total')} | model {row.get('model_spread_home')} / {row.get('model_total')} | {tag}"
             report.append(line)
     print("\n".join(report) or "No upcoming games found.")

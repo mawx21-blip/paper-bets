@@ -42,5 +42,31 @@ Run `python3 backtest.py`; output saved in `data/backtest_v1.txt`. Games from ea
 ### CLV definition (settle.py)
 `clv = closing no-vig win probability for my exact bet (same side/line, using the market's closing line) - the no-vig probability I bet at`. Positive = the market moved toward me.
 
+## v2 (Dec 6, 2026): pricing fixes, no new information
+
+v2 does not make the model smarter. It stops the math from inventing edges and makes the backtest honest. Code: `edges.py`, `daily.py`, `backtest.py`, new `checks.py`.
+
+### What changed and why
+1. **Bet bar is expected value at the real odds, not edge over no-vig.** Old bar: my prob − no-vig prob ≥ 2.5%. At −110 that is a 52.5% win chance against a 52.4% break-even, so about +0.2% EV: bets were being taken at roughly zero expected profit even if the model were right. In the v1 backtest 317 of 921 bets were under +2% EV at the price. New bar: EV ≥ +2% (`MIN_EV`). Stake: 0.5u at +2% EV, straight line to 2u at +8% (`FULL_EV`). The 15% max-edge guard stays on edge.
+2. **Prices are anchored to the market's own no-vig probability.** `my prob = no-vig prob + (curve(blended) − curve(market))`, for moneylines, spreads and totals alike. Evidence: with the blend weight at 0 (model ignored) v1 still placed 177 backtest bets, 165 of them moneylines and 31 of those favorites shorter than −200. A single normal curve does not match how books price moneylines, and the gap showed up as "edge". Picking the biggest of six candidates per game then selected exactly those gaps. Now the curve only measures how far the model moves the number, so at w = 0 every edge is exactly 0.
+3. **Bug fix in `daily.py`.** A game with a moneyline but no spread was priced off the raw model with no blend, and the gap guard was off (gap set to 0). Blending and guards now live inside `evaluate()`, and no spread means no moneyline or spread bet.
+4. **Backtest is walk-forward for lambda and sigma too.** v1 tuned lambda on the full season and computed the curve widths from the same games it bet. Now each week re-tunes lambda and recomputes the widths from earlier games' closing errors only (a week is skipped until 40 earlier games have closing lines). Remaining leak: FBS / D1 membership comes from the full season; that is public before the season.
+5. **`sigma.json` is now computed on all completed games with a closing line** (whole season), not just the backtest window. NBA margin moved 12.25 → 13.65 because early-season games are now included.
+6. **New `checks.py`.** Synthetic markets plus a market-only backtest. Both must show zero bets at w = 0. Run it before trusting any change.
+
+### Backtest (saved in `data/backtest_v2.txt`)
+556 bets, −56.47 units on 531.8 staked = **−10.6%**. NFL −18.0% (50 bets), NBA −1.0% (40), CFB −17.6% (181), CBB −6.2% (285). Market-only (w = 0): 0 bets in every sport.
+
+Worse than v1's −5.2%, and more honest. The artifact bets v1 made at w = 0 happened to land +3.6%, which flattered v1. A model with no information should lose about the juice (≈ −4.5%) plus noise; −10.6% on 556 bets is inside that noise. `blendcheck.py` still puts ≈ 0 or negative weight on (model − line) in every sport, and −1.0 ± 0.4 on NBA totals (the totals ratings point the wrong way there). Other weights under v2 rules: w = 1.0 −8.1% (1,047 bets), w = 0.5 −9.1% (1,143).
+
+Reproducibility note: rerunning v1's code on the committed data gives NFL +4.8% (41-33) instead of the saved −5.7% with the same 74-bet count, so the cached data moved slightly after `backtest_v1.txt` was saved. One or two results swing a 74-bet sample by ~10 points. Treat sport-level numbers as noise.
+
+### What v2 means for live paper bets
+`BLEND_W` stays 0.25 on purpose. The backtest says the honest weight is 0, which would log no bets and teach nothing. Paper bets cost nothing, and the live log's average CLV is the cleaner test. The graduation bar is unchanged. The 7 bets logged this morning were placed under v1 rules and keep their locked prices. Rerun on the lines cached in the repo, v2 would have taken only 2 of the 7 (Panthers / Vikings and Clippers / Timberwolves) would have been taken, and the Panthers bet would be the moneyline, not the spread.
+
+### Where an edge could actually come from (next)
+A model built only from final scores almost never beats the close. Better places to look: line shopping across books with The Odds API, betting early numbers that later move (measured by CLV), and injury / news input. NBA totals ratings should be fixed or switched off before any of that.
+
 ## Change log
 - Dec 6, 2026: v1 created.
+- Dec 6, 2026: v2. EV bar (+2%), market-anchored prices, daily.py no-spread fix, walk-forward lambda and sigma in the backtest, checks.py, sigma.json from all games. Backtest −10.6% on 556 bets (`data/backtest_v2.txt`). Evidence and reasons above.
