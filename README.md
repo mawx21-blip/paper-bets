@@ -164,6 +164,8 @@ Scripts expect this flat layout. `common.py` sets `BASE` to its own directory an
 | `settle.py` | Next-morning grading, closing line, CLV, `bankroll.json`. |
 | `backtest.py` | Walk-forward backtest vs the close (ratings, lambda and curve widths from earlier games only). Rewrites `data/sigma.json` when run without `--w`. |
 | `blendcheck.py` | Does the model add anything once the closing line is known? |
+| `fetch_opening.py` | ESPN core odds feed (DraftKings `open` and latest price per side) for completed games → `data/<sport>_opening.json`. Research only. Needs `sports.core.api.espn.com` reachable. |
+| `linemove.py` | Research: does the line move toward the model after it opens? Walk-forward regression of (close − open) on (model − open), open/close/model accuracy, and the v2 rules priced at the open with closing-line value. |
 | `checks.py` | Sanity checks: at zero model weight the market cannot disagree with itself (synthetic cases plus a market-only backtest). Run before trusting any change. |
 | `logs.py` | CSV read, write, upsert, and grading math. |
 | `model-notes.md` | Why the model is built this way, the known gaps, and the change log. |

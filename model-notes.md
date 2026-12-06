@@ -70,3 +70,4 @@ A model built only from final scores almost never beats the close. Better places
 ## Change log
 - Dec 6, 2026: v1 created.
 - Dec 6, 2026: v2. EV bar (+2%), market-anchored prices, daily.py no-spread fix, walk-forward lambda and sigma in the backtest, checks.py, sigma.json from all games. Backtest −10.6% on 556 bets (`data/backtest_v2.txt`). Evidence and reasons above.
+- Dec 6, 2026: added `fetch_opening.py` and `linemove.py` (research only, no change to the betting rules). Opening lines come from ESPN's core odds feed (`open` vs `current` per side), checked by hand on Chargers @ Buccaneers: Bucs opened +1.5, closed −6; total 46.5 → 41.5. Next test: whether (model − open) predicts (close − open).
