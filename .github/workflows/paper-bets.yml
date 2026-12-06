@@ -1,0 +1,99 @@
+# Scheduled paper-bets runs (PAPER ONLY: reads public ESPN lines, never contacts a sportsbook).
+# Cron times are UTC. Central = UTC-6 in winter (CST), UTC-5 from mid-March (CDT), so CT times shift an hour then.
+#   hourly at :07  snapshot.py   line capture + opener paper bets
+#   14:17 UTC      settle.py     grade both logs        (8:17 AM CST)
+#   15:27 UTC      daily.py      v2 morning picks       (9:27 AM CST)
+#   Mon 13:37 UTC  weekly        refresh opening/closing lines and opener weights (7:37 AM CST)
+# Every run rewrites STATUS.md and commits what changed. Off-the-hour minutes because GitHub delays jobs queued at :00.
+name: paper-bets
+
+on:
+  schedule:
+    - cron: "7 * * * *"
+    - cron: "17 14 * * *"
+    - cron: "27 15 * * *"
+    - cron: "37 13 * * 1"
+  workflow_dispatch:
+    inputs:
+      job:
+        description: "Which job to run now"
+        type: choice
+        options: [snapshot, settle, daily, weekly]
+        default: snapshot
+
+permissions:
+  contents: write
+
+concurrency:
+  group: paper-bets-data      # one run at a time; later runs wait instead of colliding on the same files
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Pick the job
+        id: pick
+        run: |
+          case "${{ github.event.schedule }}" in
+            "17 14 * * *") JOB=settle ;;
+            "27 15 * * *") JOB=daily ;;
+            "37 13 * * 1") JOB=weekly ;;
+            "7 * * * *")   JOB=snapshot ;;
+            *)             JOB="${{ github.event.inputs.job || 'snapshot' }}" ;;
+          esac
+          echo "job=$JOB" >> "$GITHUB_OUTPUT"
+          echo "Running: $JOB"
+
+      - name: Snapshot
+        if: steps.pick.outputs.job == 'snapshot'
+        run: python3 snapshot.py
+
+      - name: Settle
+        if: steps.pick.outputs.job == 'settle'
+        run: python3 settle.py
+
+      - name: Daily picks
+        if: steps.pick.outputs.job == 'daily'
+        run: python3 daily.py
+
+      - name: Weekly refresh
+        if: steps.pick.outputs.job == 'weekly'
+        run: |
+          python3 fetch_closing.py
+          python3 fetch_opening.py
+          python3 linemove.py --write-weights > data/linemove_latest.txt
+
+      - name: Status page
+        if: always()
+        run: python3 status.py --job "${{ steps.pick.outputs.job }}"
+
+      - name: Commit results
+        if: always()
+        run: |
+          git config user.name "paper-bets-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ "${{ steps.pick.outputs.job }}" = "snapshot" ]; then
+            # hourly: keep the line history and the opener log; the big game caches are committed by the daily jobs
+            git add data/lines bets_early.csv data/latest_snapshot.json data/status.json STATUS.md
+          else
+            git add -A data bets.csv bets_early.csv games.csv bankroll.json STATUS.md
+          fi
+          if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
+          git commit -q -m "${{ steps.pick.outputs.job }} $(TZ=America/Chicago date '+%Y-%m-%d %H:%M') CT"
+          git stash -q --include-untracked || true
+          for i in 1 2 3; do
+            git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0
+            sleep $((i * 10))
+          done
+          echo "push failed after 3 tries"; exit 1

@@ -138,6 +138,7 @@ def main():
     sports = a.sports or list(SPORTS)
     with run_lock():
         summ = run(sports, place_bets=not a.no_bets)
+        json.dump(summ, open(os.path.join(DATA, "latest_snapshot.json"), "w"), indent=2)   # read by status.py
     if a.json: print(json.dumps(summ)); return
     print(f"snapshot {summ['run_ct']} CT")
     for s, o in summ["sports"].items():
